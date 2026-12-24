@@ -24,9 +24,9 @@ jobs:
           java-version: '17'
       - working-directory: scan/KutiScanner
         run: ./gradlew assembleDebug --no-daemon
-      - run: cp scan/KutiScanner/app/build/outputs/apk/debug/app-debug.apk K_UTI_SCANNER.apk
+      - run: cp scan/KutiScanner/app/build/outputs/apk/debug/app-debug.apk KutiScanner.apk
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: scanner-${{ github.run_number }}
-          name: K_UTI SCANNER ${{ github.run_number }}
-          files: K_UTI_SCANNER.apk
+          name: KutiScanner ${{ github.run_number }}
+          files: KutiScanner.apk
