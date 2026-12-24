@@ -13,18 +13,46 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: |
           unzip -o KutiScanner.zip -d scan
           chmod +x scan/KutiScanner/gradlew
+          mkdir -p shots
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - working-directory: scan/KutiScanner
-        run: ./gradlew assembleDebug --no-daemon
-      - run: cp scan/KutiScanner/app/build/outputs/apk/debug/app-debug.apk KutiScanner.apk
+      - name: Build
+        shell: bash
+        run: |
+          set -o pipefail
+          (cd scan/KutiScanner && ./gradlew assembleDebug --no-daemon) 2>&1 | tee shots/build.txt
+          cp scan/KutiScanner/app/build/outputs/apk/debug/app-debug.apk KutiScanner.apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Test on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: python3 scan/KutiScanner/uitest/run.py KutiScanner.apk 2>&1 | tee shots/test.txt; grep -qx OK shots/test.txt
+      - name: Save screenshots to the ui-test branch
+        if: always()
+        run: |
+          cd shots
+          echo "run ${{ github.run_number }}" > run.txt
+          git init -q -b ui-test .
+          git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Test run ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ui-test
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: scanner-${{ github.run_number }}
