@@ -1,0 +1,29 @@
+shot 01-empty
+1797900000000
+1798000000000
+1798100000000
+
+shot 02-home
+shot 03-files
+shot 04-select
+shot 05-merged
+shot 06-menu
+preview seconds <= 3.2
+shot 07-enhance
+shot 08-zoom
+shot 09-text
+shot 10-saved
+shot 11-save-as
+shot 12-exported
+/sdcard/Download/KutiScanner:
+total 76
+-rwxrwx--- 1 u0_a187 media_rw 73432 2026-12-24 19:02 شهادة ميلاد - تجربة.pdf
+
+/sdcard/Pictures/KutiScanner:
+total 76
+-rwxrwx--- 1 u0_a187 media_rw 72768 2026-12-24 19:02 شهادة ميلاد - تجربة.jpg
+
+shot 13-search
+shot 14-pages
+shot 15-page2
+OK
