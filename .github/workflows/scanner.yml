@@ -28,8 +28,9 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          (cd scan/KutiScanner && ./gradlew assembleDebug --no-daemon) 2>&1 | tee shots/build.txt
-          cp scan/KutiScanner/app/build/outputs/apk/debug/app-debug.apk KutiScanner.apk
+          (cd scan/KutiScanner && ./gradlew assembleDebug assembleRelease --no-daemon) 2>&1 | tee shots/build.txt
+          cp scan/KutiScanner/app/build/outputs/apk/debug/app-debug.apk debug.apk
+          cp scan/KutiScanner/app/build/outputs/apk/release/app-release.apk KutiScanner.apk
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -43,7 +44,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: python3 scan/KutiScanner/uitest/run.py KutiScanner.apk 2>&1 | tee shots/test.txt; grep -qx OK shots/test.txt
+          script: python3 scan/KutiScanner/uitest/run.py debug.apk KutiScanner.apk 2>&1 | tee shots/test.txt; grep -qx OK shots/test.txt
       - name: Save screenshots to the ui-test branch
         if: always()
         run: |
